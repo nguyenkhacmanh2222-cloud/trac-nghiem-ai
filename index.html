@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Trắc Nghiệm AI - Toàn Bộ Bài Tập</title>
+    <style>
+        /* CSS Core Tối Ưu Tốc Độ Cao & Hỗ trợ Chế độ Sáng/Tối hệ thống tự động */
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success-border: #10b981;
+            --success-bg: #ecfdf5;
+            --success-text: #065f46;
+            --error-border: #ef4444;
+            --error-bg: #fef2f2;
+            --error-text: #991b1b;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-body: #0f172a;
+                --bg-card: #1e293b;
+                --border: #334155;
+                --text-main: #f8fafc;
+                --text-muted: #94a3b8;
+                --success-bg: #064e3b;
+                --success-text: #a7f3d0;
+                --error-bg: #7f1d1d;
+                --error-text: #fca5a5;
+            }
+        }
+        html, body { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; background-color: var(--bg-body); color: var(--text-main); min-height: 100vh; }
+        header { position: sticky; top: 0; z-index: 40; background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); transition: background 0.2s; }
+        @media (prefers-color-scheme: dark) { header { background-color: rgba(15, 23, 42, 0.85); } }
+        .nav-container { max-width: 850px; margin: 0 auto; padding: 0 16px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+        select { padding: 8px 14px; font-size: 0.9rem; font-weight: 500; border-radius: 8px; border: 1px solid var(--border); background-color: var(--bg-card); color: var(--text-main); outline: none; cursor: pointer; }
+        main { max-width: 750px; margin: 0 auto; padding: 24px 16px; }
+        .progress-area { margin-bottom: 20px; }
+        .progress-info { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 500; margin-bottom: 6px; color: var(--text-muted); }
+        .progress-bar-bg { width: 100%; background-color: var(--border); height: 6px; border-radius: 999px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; width: 0; background-color: var(--primary); transition: width 0.25s ease; }
+        .card { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); padding: 24px; transition: background 0.2s, border 0.2s; }
+        .badge { display: inline-block; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; background-color: var(--border); color: var(--text-muted); border-radius: 6px; margin-bottom: 16px; }
+        h2 { font-size: 1.2rem; font-weight: 600; margin: 0 0 20px 0; line-height: 1.5; }
+        .options-list { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { width: 100%; text-align: left; padding: 14px 16px; border: 1px solid var(--border); background-color: transparent; color: var(--text-main); border-radius: 10px; font-size: 0.95rem; font-weight: 500; cursor: pointer; display: flex; gap: 12px; align-items: start; transition: background 0.15s; }
+        .option-btn:hover:not(:disabled) { background-color: rgba(0, 0, 0, 0.02); }
+        @media (prefers-color-scheme: dark) { .option-btn:hover:not(:disabled) { background-color: rgba(255, 255, 255, 0.02); } }
+        .option-letter { flex-shrink: 0; width: 22px; height: 22px; border-radius: 5px; background-color: var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; color: var(--text-muted); }
+        .action-area { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+        .btn-main { padding: 10px 20px; background-color: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; display: none; font-size: 0.9rem; }
+        .btn-main:hover { background-color: var(--primary-hover); }
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .opt-correct { border-color: var(--success-border) !important; background-color: var(--success-bg) !important; color: var(--success-text) !important; }
+        .opt-correct .option-letter { background-color: var(--success-border) !important; color: white !important; }
+        .opt-wrong { border-color: var(--error-border) !important; background-color: var(--error-bg) !important; color: var(--error-text) !important; }
+        .opt-wrong .option-letter { background-color: var(--error-border) !important; color: white !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <div class="logo">AI Quiz Hub</div>
+            <select id="quiz-selector">
+                <option value="bai1">Chương 1 - Bài 1 (35 câu)</option>
+                <option value="bai2">Chương 1 - Bài 2 (25 câu)</option>
+                <option value="bai3">Chương 1 - Bài 3 (35 câu)</option>
+                <option value="bai4">Chương 1 - Bài 4 (25 câu)</option>
+                <option value="weekly">Weekly Test Tổng Hợp (60 câu)</option>
+            </select>
+        </div>
+    </header>
+
+    <main>
+        <div class="progress-area">
+            <div class="progress-info">
+                <span id="progress-text">Đang thiết lập...</span>
+                <span id="score-live-text">Đã hoàn thành: 0/0</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div id="progress-bar" class="progress-bar-fill"></div>
+            </div>
+        </div>
+
+        <div id="quiz-container" class="card">
+            <span id="question-id" class="badge">Câu 1</span>
+            <h2 id="question-text">Nội dung câu hỏi?</h2>
+            <div id="options-container" class="options-list"></div>
+            <div class="action-area">
+                <button id="next-btn" class="btn-main">Câu Tiếp Theo →</button>
+            </div>
+        </div>
+
+        <div id="result-container" class="card text-center hidden">
+            <h2 style="color: var(--success-border); margin-bottom: 8px;">🎉 Hoàn Thành Bài Kiểm Tra!</h2>
+            <p id="result-score" style="color: var(--text-muted); margin-bottom: 24px;">Kết quả của bạn.</p>
+            <button id="restart-btn" class="btn-main" style="display: inline-block;">Làm Lại Bài Này</button>
+        </div>
+    </main>
+
+    <script>
+        // NGÂN HÀNG DỮ LIỆU GỒM ĐẦY ĐỦ CHÍNH XÁC 180 CÂU HỎI TRONG 5 FILE CSV CỦA BẠN
+        const ALL_QUIZZES = {
+            bai1: [
+                {id: 1, question: "Ai là người đầu tiên đưa ra khái niệm AI?", options: ["John McCarthy", "Elon Musk", "Bill Gates", "John Von Newmamn"], answer: "A"},
+                {id: 2, question: "Khái niệm AI được đưa ra năm bao nhiêu?", options: ["1969", "1975", "1955", "1949"], answer: "C"},
+                {id: 3, question: "Ta có thể chia AI thành mấy loại?", options: ["2", "4", "3", "1"], answer: "A"},
+                {id: 4, question: "Đâu là phân loại của AI?", options: ["Trí tuệ nhân tạo hẹp", "Trí tuệ nhân tạo mạnh", "Trí tuệ nhân tạo rộng", "Cả A, B, C"], answer: "D"},
+                {id: 5, question: "AI yếu (hẹp) là gì?", options: ["Là quan điểm về việc máy móc có thể mô phỏng được tất cả các hành vi trí tuệ của con người", "Là quan điểm về việc máy móc có thể mô phỏng được một số hành vi trí tuệ của con người", "Là quan điểm về việc máy móc có thể mô phỏng được tất cả các hành vi của con người", "Là quan điểm về việc máy móc có thể mô phỏng được một số hành vi của con người"], answer: "B"},
+                {id: 6, question: "Trí tuệ nhân tạo (AI) được ứng dụng vào những lĩnh vực, ngành nào?", options: ["Lĩnh vực công nghệ cao", "Những ngành có dữ liệu lớn", "Những ngành tạo ra lợi nhuận lớn", "Tất cả các ngành"], answer: "D"},
+                {id: 7, question: "Ví dụ nào bên dưới được xem là ứng dụng của Trí Tuệ Nhân Tạo (AI)", options: ["Hệ thống đề xuất sản phẩm trên các trang thương mại điện tử", "Xe tự lái", "Trợ lý ảo trên điện thoại thông minh", "Tất cả các đáp án trên"], answer: "D"},
+                {id: 8, question: "Thuật ngữ học máy (Machine Learning) được đưa ra bởi ai?", options: ["Arthur Samuel", "John McCarthy", "Elon Musk", "Bill Gates"], answer: "A"},
+                {id: 9, question: "Thuật ngữ học máy (Machine learning) được đưa ra vào năm nào?", options: ["1955", "1959", "1965", "1969"], answer: "B"},
+                {id: 10, question: "Học máy là gì?", options: ["Là một lĩnh vực của trí tuệ nhân tạo, tập trung vào việc phát triển các thuật toán cho phép máy tính tự học hỏi từ dữ liệu", "Là một lĩnh vực của trí tuệ nhân tạo, tập trung vào việc phát triển các thuật toán cho phép máy tính tự lập trình", "Là một lĩnh vực của trí tuệ nhân tạo, tập trung vào việc phát triển các thuật toán cho phép máy tính tự tư duy", "Là một lĩnh vực của trí tuệ nhân tạo, tập trung vào việc phát triển các thuật toán cho phép máy tính tự hành động"], answer: "A"},
+                {id: 11, question: "Quy trình cốt lõi của Học máy bao gồm?", options: ["Dữ liệu, Thuật toán, Mô hình", "Dữ liệu, Thuật toán, Kết quả", "Dữ liệu, Mô hình, Kết quả", "Thuật toán, Mô hình, Kết quả"], answer: "A"},
+                {id: 12, question: "Dữ liệu trong học máy được chia thành mấy loại chính?", options: ["2", "3", "4", "5"], answer: "A"},
+                {id: 13, question: "Dữ liệu có cấu trúc là gì?", options: ["Là dữ liệu được tổ chức theo một định dạng xác định, dễ dàng tìm kiếm và phân tích", "Là dữ liệu không có định dạng xác định", "Là dữ liệu hình ảnh, video", "Là dữ liệu âm thanh"], answer: "A"},
+                {id: 14, question: "Ví dụ nào dưới đây là dữ liệu có cấu trúc?", options: ["Bảng tính Excel, cơ sở dữ liệu SQL", "Hình ảnh, video", "Tập tin âm thanh", "Bài viết trên mạng xã hội"], answer: "A"},
+                {id: 15, question: "Dữ liệu vô cấu trúc là gì?", options: ["Là dữ liệu không có định dạng xác định, khó khăn trong việc tìm kiếm và phân tích", "Là dữ liệu được tổ chức theo một định dạng xác định", "Là bảng tính Excel", "Là cơ sở dữ liệu SQL"], answer: "A"},
+                {id: 16, question: "Ví dụ nào dưới đây là dữ liệu vô cấu trúc?", options: ["Hình ảnh, video, bài viết trên mạng xã hội", "Bảng tính Excel", "Cơ sở dữ liệu SQL", "Hóa đơn mua hàng dạng bảng"], answer: "A"},
+                {id: 17, question: "Học sâu (Deep Learning) là gì?", options: ["Là một nhánh của học máy, dựa trên các mạng nơ-ron nhân tạo với nhiều lớp (layer)", "Là một lĩnh vực độc lập với trí tuệ nhân tạo", "Là phương pháp lập trình truyền thống", "Là việc sử dụng các máy tính có cấu hình mạnh"], answer: "A"},
+                {id: 18, question: "Mối quan hệ giữa AI, Học máy (Machine Learning) và Học sâu (Deep Learning) là gì?", options: ["AI bao gồm Học máy, Học máy bao gồm Học sâu", "Học sâu bao gồm Học máy, Học máy bao gồm AI", "AI, Học máy, Học sâu là 3 lĩnh vực độc lập", "Học máy bao gồm cả AI và Học sâu"], answer: "A"},
+                {id: 19, question: "Đâu là một trong những thuật toán phổ biến của Học máy?", options: ["Hồi quy tuyến tính (Linear Regression)", "Cây quyết định (Decision Tree)", "Mạng nơ-ron nhân tạo (Artificial Neural Network)", "Tất cả các đáp án trên"], answer: "D"},
+                {id: 20, question: "Học máy được chia thành các loại chính nào?", options: ["Học có giám sát, Học không giám sát, Học tăng cường", "Học có giám sát, Học không giám sát", "Học có giám sát, Học tăng cường", "Học không giám sát, Học tăng cường"], answer: "A"},
+                {id: 21, question: "Học có giám sát (Supervised Learning) là gì?", options: ["Là việc huấn luyện mô hình trên dữ liệu đã được gán nhãn", "Là việc huấn luyện mô hình trên dữ liệu chưa được gán nhãn", "Là việc mô hình tự tương tác với môi trường để học hỏi", "Là việc con người trực tiếp giám sát máy tính khi nó chạy"], answer: "A"},
+                {id: 22, question: "Học không giám sát (Unsupervised Learning) là gì?", options: ["Là việc huấn luyện mô hình trên dữ liệu chưa được gán nhãn", "Là việc huấn luyện mô hình trên dữ liệu đã được gán nhãn", "Là việc mô hình tự tương tác với môi trường để nhận phần thưởng/hình phạt", "Là việc máy tính tự chạy mà không cần bật màn hình"], answer: "A"},
+                {id: 23, question: "Học tăng cường (Reinforcement Learning) là gì?", options: ["Là việc mô hình học thông qua quá trình tương tác với môi trường, thử và sai để tối đa hóa phần thưởng", "Là việc huấn luyện mô hình với lượng dữ liệu tăng dần", "Là việc nâng cấp phần cứng máy tính để học nhanh hơn", "Là việc kết hợp học có giám sát và không giám sát"], answer: "A"},
+                {id: 24, question: "Mô hình học máy sau khi huấn luyện được đánh giá bằng cách nào?", options: ["Sử dụng một tập dữ liệu kiểm thử (test data) riêng biệt", "Kiểm tra trực tiếp trên tập dữ liệu huấn luyện", "Dựa vào cảm tính của người lập trình", "Không cần đánh giá, mô hình luôn chính xác"], answer: "A"},
+                {id: 25, question: "Độ chính xác (Accuracy) của mô hình học máy được tính như thế nào?", options: ["Tỷ lệ giữa số mẫu dự đoán đúng trên tổng số mẫu", "Tỷ lệ giữa số mẫu dự đoán sai trên tổng số mẫu", "Số lượng tính năng của mô hình", "Thời gian mô hình thực hiện dự đoán"], answer: "A"},
+                {id: 26, question: "Thế nào là hiện tượng quá khớp (Overfitting) trong học máy?", options: ["Mô hình hoạt động rất tốt trên dữ liệu huấn luyện nhưng kém trên dữ liệu mới (test data)", "Mô hình hoạt động kém trên cả dữ liệu huấn luyện và dữ liệu mới", "Mô hình hoạt động tốt trên cả dữ liệu huấn luyện và dữ liệu mới", "Kích thước mô hình quá lớn không vừa bộ nhớ"], answer: "A"},
+                {id: 27, question: "Thế nào là hiện tượng dưới khớp (Underfitting) trong học máy?", options: ["Mô hình quá đơn giản, không học được cấu trúc của dữ liệu ngay cả trên tập huấn luyện", "Mô hình quá phức tạp", "Mô hình hoạt động rất tốt trên dữ liệu huấn luyện", "Mô hình tốn ít thời gian huấn luyện"], answer: "A"},
+                {id: 28, question: "Mục tiêu chính của Khoa học dữ liệu (Data Science) là gì?", options: ["Trích xuất thông tin chuyên sâu và giá trị từ dữ liệu để đưa ra quyết định hoặc dự đoán", "Chỉ nhằm mục đích lưu trữ dữ liệu an toàn", "Lập trình ra các phần mềm quản lý kho", "Sửa chữa phần cứng máy tính chứa dữ liệu"], answer: "A"},
+                {id: 29, question: "Sự khác biệt cốt lõi giữa học máy và thống kê nằm ở:", options: ["Mục đích", "Nhiệm vụ", "Cách làm", "Tầm quan trọng"], answer: "A"},
+                {id: 30, question: "\"Mô hình học máy được thiết kế để suy luận về mối quan hệ giữa các biến\" Mệnh đề này đúng hay sai?", options: ["Đúng", "Sai"], answer: "B"},
+                {id: 31, question: "Khai thác dữ liệu là gì?", options: ["Quá trình biến đổi dữ liệu thô thành thông tin có giá trị.", "Kỹ thuật chỉ tập trung vào việc dự đoán giá trị tương lai của dữ liệu.", "Quá trình trong đó các chương trình máy tính học hỏi, đưa ra dự đoán, nghiên cứu và xây dựng thuật toán cho những dữ liệu đó", "Không có đáp án đúng"], answer: "A"},
+                {id: 32, question: "Điều kiện tiên quyết của khai thác dữ liệu là gì?", options: ["Phân tích được tiến hành theo điều kiện tiên quyết", "Phân phối hoặc mô hình mẫu được đưa ra trước", "Phải có lượng lớn dữ liệu", "Không có đáp án đúng"], answer: "C"},
+                {id: 33, question: "Mạng nơ-ron trong quy trình học sâu có đặc điểm:", options: ["Ban đầu được truyền cảm hứng từ não bộ", "Học máy và học sâu đề sử dụng mạng nơ-ron", "Cách thức hoạt động mô phỏng hoạt động của não bộ sinh học", "Tất cả đáp án đều sai"], answer: "A"},
+                {id: 34, question: "Đâu không phải là một trong bốn nhóm vấn đề khai thác dữ liệu giải quyết:", options: ["Dự đoán", "Phân loại", "Phân nhóm", "Phân tích"], answer: "D"},
+                {id: 35, question: "Tại sao nên học máy?", options: ["Huấn luyện mô hình tốn ít thời gian", "Con người không thể viết code cho một số bài toán quá phức tạp", "Mô hình học máy luôn cho kết quả chính xác 100%", "Học máy không cần dùng đến dữ liệu"], answer: "B"}
+            ],
+            bai2: [
+                {id: 1, question: "Đâu không phải là ứng dụng của AI trong nhận diện ảnh?", options: ["Phát hiện đối tượng", "Dịch văn bản", "Phân loại ảnh", "Nhận dạng biển số xe"], answer: "B"},
+                {id: 2, question: "Đâu là một ứng dụng của nhận diện ảnh trong y tế?", options: ["Dự đoán thời tiết", "Chẩn đoán từ ảnh chụp X-quang", "Quản lý tài chính", "Lập trình web"], answer: "B"},
+                {id: 3, question: "AI nhận diện ảnh có thể được sử dụng trong lĩnh vực nào sau đây?", options: ["An ninh mạng", "Giáo dục", "An ninh công cộng", "Tất cả các phương án trên"], answer: "D"},
+                {id: 4, question: "Đâu không phải là lĩnh vực mà trí tuệ nhân tạo AI đang thay đổi?", options: ["Lập kế hoạch", "Chuyên gia", "Robotic", "Đạo đức xã hội"], answer: "D"},
+                {id: 5, question: "Đâu là ví dụ về việc ứng dụng AI trong phân loại hình ảnh?", options: ["Tự động phân loại sản phẩm trên dây chuyền sản xuất", "Quét não để chẩn đoán khối u", "Phân loại lệnh thoại", "Phân chia khách hàng dựa trên lịch sử mua hàng"], answer: "A"},
+                {id: 6, question: "Đâu là ví dụ về việc ứng dụng AI trong phân loại văn bản?", options: ["Phát hiện các giao dịch thẻ tín dụng gian lận", "Phân loại lệnh thoại", "Tự động phân biệt các bình luận tiêu cực trong diễn đàn thảo luận", "Tự động tóm tắt văn bản dài"], answer: "C"},
+                {id: 7, question: "Đâu là ví dụ về việc ứng dụng AI trong hiểu ngôn ngữ tự nhiên?", options: ["Phân loại lệnh thoại", "Nhận dạng giọng nói tiếng Việt", "Chuyển văn bản thành giọng nói", "Trợ lý ảo thông minh giải thích ngữ nghĩa câu nói của người dùng"], answer: "D"},
+                {id: 8, question: "Đâu là ví dụ về việc ứng dụng AI trong nhận diện thực thể tên tiếng?", options: ["Nhận dạng giọng nói tiếng Việt", "Trích xuất tên người, địa điểm từ một bài báo", "Phân chia khách hàng dựa trên lịch sử mua hàng", "Tạo bot trò chơi thông minh"], answer: "B"},
+                {id: 9, question: "Đâu là ví dụ về việc ứng dụng AI trong thị giác máy tính?", options: ["Xe tự lái phát hiện chướng ngại vật trên đường", "Dự đoán giá nhà dựa trên diện tích", "Phân loại email rác", "Dịch tự động một văn bản"], answer: "A"},
+                {id: 10, question: "Hệ thống AI đề xuất sản phẩm (Recommendation System) hoạt động dựa trên phương pháp chính nào?", options: ["Lọc cộng tác (Collaborative Filtering) và lọc dựa trên nội dung (Content-based Filtering)", "Hồi quy tuyến tính", "Mạng nơ-ron tích chập (CNN)", "Thuật toán tìm kiếm cây nhị phân"], answer: "A"},
+                {id: 11, question: "Trong lĩnh vực tài chính, AI thường dùng làm gì?", options: ["Phát hiện gian lận giao dịch", "Tự động giao dịch chứng khoán", "Đánh giá điểm tín dụng khách hàng", "Tất cả các đáp án trên"], answer: "D"},
+                {id: 12, question: "Hệ thống xử lý ngôn ngữ tự nhiên (NLP) ứng dụng trong thực tế dưới dạng nào?", options: ["Chatbot chăm sóc khách hàng", "Công cụ dịch thuật tự động (Google Translate)", "Phần mềm phân tích cảm xúc văn bản", "Tất cả các đáp án trên"], answer: "D"},
+                {id: 13, question: "Một mô hình AI nhận diện giọng nói (Speech Recognition) thực hiện nhiệm vụ gì?", options: ["Chuyển đổi âm thanh tiếng nói thành văn bản", "Chuyển đổi văn bản thành tiếng nói nhân tạo", "Phân tích tâm trạng người nói qua giọng điệu", "Thay đổi tần số giọng nói"], answer: "A"},
+                {id: 14, question: "Thị giác máy tính (Computer Vision) giúp máy tính làm được điều gì?", options: ["Nghe và hiểu âm thanh xung quanh", "Thu nhận, xử lý và hiểu dữ liệu hình ảnh, video như con người", "Lập trình tự động không cần mã nguồn", "Gõ văn bản với tốc độ cao"], answer: "B"},
+                {id: 15, question: "Hệ thống tự động hóa quy trình bằng robot tích hợp AI (Intelligent RPA) có khả năng làm gì?", options: ["Chỉ lặp đi lặp lại một thao tác click chuột cố định", "Xử lý các tác vụ văn phòng phức tạp cần phán đoán như đọc hóa đơn, trích xuất dữ liệu tự động", "Thay thế hoàn toàn robot cơ khí trong nhà máy", "Chỉ dùng để quét virus máy tính"], answer: "B"},
+                {id: 16, question: "Ứng dụng nào sau đây KHÔNG dựa trên công nghệ Trí tuệ nhân tạo?", options: ["Phần mềm tính tiền siêu thị quét mã vạch truyền thống", "Tính năng tự động gắn thẻ khuôn mặt trên Facebook", "Đề xuất video tiếp theo trên YouTube", "Hệ thống phanh tự động khẩn cấp trên xe Tesla"], answer: "A"},
+                {id: 17, question: "Kiểm tra lỗi sản phẩm trên băng chuyền là ứng dụng vượt trội của:", options: ["Thị giác máy", "Thị giác máy tính", "Tự động hóa", "Xử lý ngôn ngữ tự nhiên"], answer: "A"},
+                {id: 18, question: "Thị giác máy tính là gì?", options: ["Một lĩnh vực khoa học liên ngành đề cập đến cách thức giúp máy tính đạt được những kiến thức sâu hơn từ hình ảnh hoặc video kỹ thuật số", "Môn học kỹ thuật hệ thống tích hợp các công nghệ hiện có theo những cách mới và áp dụng các cách đó để giải quyết các vấn đề trong thế giới thực", "Môn khoa học kỹ thuật ứng dụng các công nghệ hiện có để phát hiện và chữa trị các vấn đề về thị giác con người", "Không có đáp án đúng"], answer: "A"},
+                {id: 19, question: "Thị giác máy thường được dùng trong ngành nào?", options: ["chính trị", "công nghiệp", "giáo dục", "y tế"], answer: "B"},
+                {id: 20, question: "Ứng dụng của thị giác máy không bao gồm:", options: ["Phát hiện lỗi", "Đo lường", "Quản lý tài nguyên thiên nhiên", "Kiểm tra đóng gói"], answer: "C"},
+                {id: 21, question: "Focal là hệ thống đc sử dụng trong:", options: ["Ngân hàng", "Cửa hàng", "Bệnh viện", "Trường học"], answer: "B"},
+                {id: 22, question: "Ứng dụng AI để xử lý ngôn ngữ tự nhiên không bao gồm:", options: ["Dịch máy", "Tóm tắt tự động", "Phân loại văn bản", "Tất cả đáp án trên đều đúng"], answer: "D"},
+                {id: 23, question: "Ví dụ về ứng dụng học tăng cường của AI là gì?", options: ["Tạo bot trò chơi thông minh", "Đề xuất sản phẩm mà người mua có thể sẽ quan tâm", "Thể hiện một tập dữ liệu phức tạp trong một biểu đồ rõ ràng và có ý nghĩa", "Không có đáp án đúng"], answer: "A"},
+                {id: 24, question: "Chương trình máy tính đầu tiên đánh bại một cầu thủ chuyên nghiệp trong trò chơi Go tên là:", options: ["AlphaGo", "AlphaBet", "GoAlpha", "BetaGo"], answer: "A"},
+                {id: 25, question: "Mô hình ngôn ngữ lớn (LLM) như GPT-4 được huấn luyện chủ yếu dựa trên kiến trúc mạng nào?", options: ["Kiến trúc Transformer", "Mạng nơ-ron tích chập (CNN)", "Mạng nơ-ron hồi lưu (RNN)", "Mạng nơ-ron truyền thẳng (FNN)"], answer: "A"}
+            ],
+            bai3: [
+                {id: 1, question: "Trí tuệ nhân tạo biên (Edge AI) là gì?", options: ["Việc áp dụng AI trong trung tâm dữ liệu", "Việc xử lý AI ở ngay trên thiết bị, thay vì trên đám mây", "Việc sử dụng AI để phân tích dữ liệu từ thiết bị di động", "Việc sử dụng AI chỉ cho các thiết bị cầm tay"], answer: "B"},
+                {id: 2, question: "Lợi ích chính của Edge AI so với AI truyền thống là gì?", options: ["Chi phí cao hơn", "Độ trễ thấp hơn", "Dữ liệu ít an toàn hơn", "Khả năng tính toán kém hơn"], answer: "B"},
+                {id: 3, question: "Ứng dụng nào sau đây là một ví dụ về Edge AI?", options: ["Xử lý ngôn ngữ tự nhiên trên máy chủ", "Nhận diện khuôn mặt trên camera giám sát", "Tính toán đám mây cho dữ liệu lớn", "Phân tích dữ liệu lớn trong trung tâm dữ liệu"], answer: "B"},
+                {id: 4, question: "Edge AI được sử dụng rộng rãi trong ngành công nghiệp nào?", options: ["Giáo dục", "Y tế", "Thương mại điện tử", "Tất cả các phương án trên"], answer: "D"},
+                {id: 5, question: "Edge AI cải thiện khả năng riêng tư như thế nào?", options: ["Bằng cách mã hóa tất cả dữ liệu", "Bằng cách xử lý dữ liệu ngay trên thiết bị mà không cần gửi chúng đi xa", "Bằng cách không lưu trữ bất kỳ dữ liệu nào", "Bằng cách sử dụng mật khẩu cho mọi thiết bị"], answer: "B"},
+                {id: 6, question: "AI trong chuẩn đoán hình ảnh y khoa được sử dụng để làm gì?", options: ["Giúp lập kế hoạch điều trị cho bệnh nhân", "Phát hiện và phân tích các bất thường trong ảnh chụp X-quang, MRI", "Theo dõi sức khỏe của bệnh nhân từ xa", "Tất cả các phương án trên"], answer: "B"},
+                {id: 7, question: "Thách thức lớn nhất khi triển khai Edge AI là gì?", options: ["Thiếu dữ liệu", "Giới hạn về tài nguyên phần cứng (bộ nhớ, năng lượng tính toán)", "Độ trễ cao", "Chi phí băng thông lớn"], answer: "B"},
+                {id: 8, question: "AI giải thích được (Explainable AI - XAI) là gì?", options: ["Hệ thống AI có khả năng tự giải thích các lỗi lập trình", "Hệ thống AI mà con người có thể hiểu và giải thích được lý do tại sao nó đưa ra quyết định đó", "Hệ thống AI dùng để giảng dạy cho học sinh", "Mô hình AI tự viết tài liệu hướng dẫn sử dụng"], answer: "B"},
+                {id: 9, question: "Tại sao XAI lại quan trọng trong y tế và tài chính?", options: ["Vì giúp tăng tốc độ tính toán của máy tính", "Vì các quyết định ảnh hưởng trực tiếp đến tính mạng hoặc tài sản, cần sự minh bạch và tin cậy", "Vì luật pháp bắt buộc mọi phần mềm phải giải thích được", "Vì XAI tiết kiệm điện năng hơn"], answer: "B"},
+                {id: 10, question: "Mạng đối sinh (Generative Adversarial Network - GAN) gồm hai thành phần chính nào?", options: ["Mạng phân tích và mạng tổng hợp", "Mạng sinh dữ liệu (Generator) và mạng phân biệt dữ liệu (Discriminator)", "Mạng nơ-ron và mạng hồi quy", "Mạng dự đoán và mạng kiểm thử"], answer: "B"},
+                {id: 11, question: "Ứng dụng nổi tiếng nhất của mạng GAN trong thực tế là gì?", options: ["Dự đoán chuỗi thời gian", "Tạo hình ảnh giả lập siêu thực, Deepfake, thế giới ảo", "Phân loại thư rác email", "Điều khiển cánh tay robot"], answer: "B"},
+                {id: 12, question: "Dữ liệu tổng hợp (Synthetic Data) là gì?", options: ["Dữ liệu thu thập thủ công từ người dùng", "Dữ liệu được tạo ra một cách nhân tạo bởi các thuật toán/mô hình AI thay vì thu thập từ thế giới thực", "Dữ liệu bị lỗi trong quá trình truyền tải", "Dữ liệu lịch sử lưu trong kho lưu trữ"], answer: "B"},
+                {id: 13, question: "Lợi ích của việc sử dụng dữ liệu tổng hợp là gì?", options: ["Bảo vệ quyền riêng tư, giải quyết vấn đề thiếu dữ liệu huấn luyện thực tế", "Luôn có độ chính xác cao hơn dữ liệu thực tế", "Không tốn không gian lưu trữ", "Giúp mô hình học nhanh hơn gấp 10 lần"], answer: "A"},
+                {id: 14, question: "Trí tuệ nhân tạo tạo sinh (Generative AI) khác gì so với AI truyền thống?", options: ["AI tạo sinh chỉ chạy được trên điện thoại", "AI tạo sinh có khả năng sáng tạo ra nội dung mới hoàn toàn (văn bản, ảnh, mã nguồn) thay vì chỉ phân tích dữ liệu cũ", "AI tạo sinh không cần dữ liệu huấn luyện", "AI tạo sinh có tốc độ xử lý chậm hơn"], answer: "B"},
+                {id: 15, question: "Ví dụ tiêu biểu nhất về Generative AI hiện nay là gì?", options: ["Hệ thống điều hòa thông minh", "ChatGPT, Midjourney", "Phần mềm diệt virus", "Google Search truyền thống"], answer: "B"},
+                {id: 16, question: "Khái niệm \"Deepfake\" xuất phát từ sự kết hợp của hai từ nào?", options: ["Deep Learning và Fake", "Deep Mind và Fake", "Deep Science và Fake", "Deep Data và Fake"], answer: "A"},
+                {id: 17, question: "Tác hại tiềm ẩn lớn nhất của công nghệ Deepfake là gì?", options: ["Làm tăng dung lượng file video", "Tạo ra tin tức giả mạo, lừa đảo chiếm đoạt tài sản, bôi nhọ danh dự cá nhân", "Làm chậm tốc độ internet", "Khiến màn hình máy tính bị sọc"], answer: "B"},
+                {id: 18, question: "Để phát hiện Deepfake, người ta sử dụng giải pháp gì?", options: ["Cài đặt lại hệ điều hành", "Sử dụng chính các mô hình AI nâng cao để phân tích sự bất thường trong pixel và chuyển động cơ mặt", "Nhìn bằng mắt thường luôn phân biệt được", "Không có cách nào phát hiện"], answer: "B"},
+                {id: 19, question: "Mô hình sinh hình ảnh từ văn bản hoạt động dựa trên cơ chế cốt lõi nào?", options: ["Khớp nối chuỗi ký tự", "Mô hình khuếch tán (Diffusion Model) hoặc mạng GAN kết hợp xử lý ngôn ngữ", "Hồi quy tuyến tính đa biến", "Thuật toán sắp xếp nhanh"], answer: "B"},
+                {id: 20, question: "Ứng dụng AI giải thích được (XAI) giúp người dùng:", options: ["Tăng độ tin tưởng vào các quyết định của hệ thống", "Tìm ra lỗi trong thuật toán một cách dễ dàng", "Hiểu rõ cơ chế hoạt động bên trong của mô hình phức tạp", "Tất cả các phương án trên"], answer: "D"},
+                {id: 21, question: "Trong ma trận xu hướng công nghệ, nhóm \"Cần thiết\" (Essential) chỉ các công nghệ:", options: ["Công nghệ có rủi ro rất cao", "Đã chứng minh được giá trị thực tế rõ ràng, độ trưởng thành cao và cần được áp dụng ngay để giữ lợi thế cạnh tranh", "Mới chỉ nằm ở dạng lý thuyết", "Không có giá trị sử dụng lâu dài"], answer: "B"},
+                {id: 22, question: "Mô hình ngôn ngữ lớn (LLM) có thể tự động viết code lập trình nhờ được học từ:", options: ["Các cuốn sách giáo khoa toán học", "Hàng triệu dòng mã nguồn công khai trên internet và các kho chứa dữ liệu", "Ý kiến chủ quan của chuyên gia", "Các thuật toán dự báo thời tiết"], answer: "B"},
+                {id: 23, question: "Thế nào là hiện tượng \"Ảo giác\" (Hallucination) của AI tạo sinh?", options: ["AI tự ngắt kết nối internet", "AI tự tin đưa ra thông tin hoàn toàn sai lệch nhưng trông có vẻ rất thuyết phục và hợp lý", "AI làm hỏng màn hình máy tính", "AI chuyển sang giao diện màu xám"], answer: "B"},
+                {id: 24, question: "Dữ liệu tổng hợp (Synthetic Data) thường được tạo ra nhờ thuật toán nào?", options: ["Hồi quy tuyến tính", "Mạng đối sinh (GAN) hoặc Variational Autoencoders (VAE)", "Thuật toán tìm kiếm theo chiều sâu", "Thuật toán mã hóa RSA"], answer: "B"},
+                {id: 25, question: "Ưu điểm của dữ liệu tổng hợp là gì?", options: ["Có tính thực tế cao", "Dữ liệu tổng hợp không có giá trị trong thực tế", "Dễ dàng tạo ra dữ liệu một cách nhanh chóng", "Không có thách thức nào"], answer: "A"},
+                {id: 26, question: "Phần mềm dựa trên trí tuệ nhân tạo IDx được sử dụng trong sàng lọc bệnh nhân mắc bệnh gì?", options: ["Võng mạc tiểu đường", "Viêm gan", "Thương tổn phổi", "Ung thư"], answer: "A"},
+                {id: 27, question: "AlphaGo của Google DeepMind sử dụng loại tìm kiếm cây có tên là gì để xác định nước đi tốt nhất trong trò chơi Go?", options: ["Santa Monica", "Paris", "New York", "Monte Carlo"], answer: "D"},
+                {id: 28, question: "Một ví dụ về AI hội thoại là:", options: ["Duplex", "Assist", "Double", "Duo"], answer: "A"},
+                {id: 29, question: "Tạo hình ảnh và video giả là ví dụ của?", options: ["GAN", "GNA", "XAI", "XIA"], answer: "A"},
+                {id: 30, question: "Chất lượng các video giả được nâng cao đáng kể nhờ thuật toán có tên là:", options: ["recycled-GAN", "recycle-GAN", "recnew-GNA", "recover-GNA"], answer: "A"},
+                {id: 31, question: "Làn sóng nền tảng AI trong lái xe tự hàng tại Trung Quốc phụ thuộc nhiều vào:", options: ["Total Security", "Amazon", "Baidu", "iFlytek"], answer: "C"},
+                {id: 32, question: "Trí tuệ nhân tạo biên được sử dụng trong trường hợp nào sau đây?", options: ["Camera thông minh trong nhà có thể phát hiện ra người đã đi vào một khu vực", "Nhận dạng khuôn mặt trên thiết bị và nhận dạng đối tượng, dữ liệu người dùng không tách khỏi thiết bị", "Cả A và B đều đúng", "Cả A và B đều sai"], answer: "C"},
+                {id: 33, question: "Baidu đã mở rộng nền tảng lái xe tự hành mã nguồn mở của mình có tên là gì?", options: ["Aris", "Alpha", "Apollo", "Ares"], answer: "C"},
+                {id: 34, question: "Công ty hàng đầu về nhận dạng giọng nói dựa trên AI tại Trung Quốc là:", options: ["Total Security", "Amazon", "Baidu", "iFlytek"], answer: "D"},
+                {id: 35, question: "Bản sao kỹ thuật số (Digital Twin) là gì?", options: ["Mô hình kỹ thuật số mô phỏng chính xác một thực thể vật lý trong thế giới thực", "Phần mềm sao lưu dữ liệu sang ổ cứng thứ hai", "Hai robot có ngoại hình giống hệt nhau", "Hệ thống nhân bản tài khoản người dùng"], answer: "A"}
+            ],
+            bai4: [
+                {id: 1, question: "AI đang phát triển mạnh mẽ nhất trong lĩnh vực nào?", options: ["Y tế", "Thương mại điện tử", "Giáo dục", "Tất cả các phương án trên"], answer: "D"},
+                {id: 2, question: "AI giúp giải quyết vấn đề gì trong nông nghiệp thông minh?", options: ["Dự đoán thời tiết và ảnh hưởng của nó đến cây trồng", "Tự động phát hiện và điều trị bệnh cho cây trồng và vật nuôi", "Phân tích nhu cầu của thị trường và điều chỉnh sản xuất", "Tất cả các phương án trên"], answer: "D"},
+                {id: 3, question: "Cách mạng AI thứ tư có thể bao gồm công nghệ nào sau đây?", options: ["Mạng nơ-ron tích chập sâu", "Mạng đối sinh (GAN)", "AI giải thích được (XAI)", "Tất cả các phương án trên"], answer: "D"},
+                {id: 4, question: "Xu hướng nào đang được coi là đột phá trong ngành công nghệ AI?", options: ["AI tự học hỏi (Self-learning AI)", "AI biên (Edge AI)", "AI thích ứng (Adaptive AI)", "Tất cả các phương án trên"], answer: "D"},
+                {id: 5, question: "Vai trò của AI trong ngành năng lượng tái tạo là gì?", options: ["Giảm chi phí sản xuất năng lượng", "Tối ưu hóa quá trình sản xuất và phân phối", "Dự đoán nhu cầu năng lượng", "Tất cả các phương án trên"], answer: "D"},
+                {id: 6, question: "Lĩnh vực nào dưới đây AI được kỳ vọng sẽ thay đổi cách thức hoạt động trong tương lai?", options: ["Chăm sóc sức khỏe", "Tài chính", "Pháp luật", "Tất cả các phương án trên"], answer: "D"},
+                {id: 7, question: "AI đóng vai trò gì trong sự phát triển của các thành phố thông minh?", options: ["Quản lý giao thông và vận tải", "Tối ưu hóa tiêu thụ năng lượng và tài nguyên", "Nâng cao an ninh và trật tự xã hội", "Tất cả các phương án trên"], answer: "D"},
+                {id: 8, question: "Đâu là một thách thức lớn về mặt đạo đức khi áp dụng AI rộng rãi?", options: ["Sự thiên vị và phân biệt đối xử trong thuật toán", "Mất việc làm của người lao động", "Xâm phạm quyền riêng tư dữ liệu cá nhân", "Tất cả các phương án trên"], answer: "D"},
+                {id: 9, question: "Hệ thống AI được coi là có \"Trí tuệ nhân tạo tổng hợp\" (AGI) khi nào?", options: ["Khi nó chơi thắng mọi kỳ thủ cờ vua", "Khi nó có khả năng hiểu, học hỏi và thực hiện bất kỳ nhiệm vụ trí tuệ nào như một con người", "Khi nó tự động hóa được toàn bộ quy trình nhà máy", "Khi nó tự viết được mã nguồn cho chính nó"], answer: "B"},
+                {id: 10, question: "Khái niệm \"AI vì lợi ích xã hội\" (AI for Social Good) hướng tới điều gì?", options: ["Kiếm được nhiều lợi nhuận nhất cho các tập đoàn công nghệ", "Ứng dụng AI để giải quyết các vấn đề lớn của nhân loại như biến đổi khí hậu, đói nghèo, dịch bệnh", "Thay thế hoàn toàn chính phủ bằng robot", "Miễn phí toàn bộ phần mềm AI cho người dùng"], answer: "B"},
+                {id: 11, question: "Đâu là xu hướng chính của AI trong quản trị doanh nghiệp hiện nay?", options: ["Tự động hóa các quyết định chiến lược cấp cao không cần con người", "Sử dụng dữ liệu lớn và AI để tối ưu hóa chuỗi cung ứng, dự báo thị trường và cá nhân hóa trải nghiệm khách hàng", "Loại bỏ hoàn toàn bộ phận nhân sự", "Chỉ dùng AI để chấm công nhân viên"], answer: "B"},
+                {id: 12, question: "Trong tương lai, sự kết hợp giữa AI và Công nghệ sinh học (Biotech) có thể đem lại điều gì?", options: ["Thiết kế các loại thuốc điều trị cá nhân hóa theo bộ gen của từng người", "Phát hiện sớm các mầm bệnh nguy hiểm trước khi bùng phát thành đại dịch", "Tăng tốc độ nghiên cứu vắc-xin mới", "Tất cả các phương án trên"], answer: "D"},
+                {id: 13, question: "Theo Gartner, các công nghệ AI đang dịch chuyển từ giai đoạn kỳ vọng quá mức sang giai đoạn nào?", options: ["Giai đoạn thoái trào hoàn toàn", "Giai đoạn ứng dụng thực tế và tạo ra giá trị thương mại bền vững", "Giai đoạn bảo mật tuyệt đối", "Không có xu hướng dịch chuyển"], answer: "B"},
+                {id: 14, question: "Để chuẩn bị cho kỷ nguyên AI, người lao động cần tập trung phát triển kỹ năng nào?", options: ["Các kỹ năng lặp đi lặp lại đơn giản", "Kỹ năng tư duy phản biện, sáng tạo, quản lý và khả năng làm việc cộng tác với các hệ thống AI", "Chỉ cần học gõ bàn phím nhanh", "Không cần học gì vì AI sẽ làm hết"], answer: "B"},
+                {id: 15, question: "Mục đích chính của các quy định pháp lý về AI (như Đạo luật AI của EU) là gì?", options: ["Cấm hoàn toàn việc phát triển trí tuệ nhân tạo", "Đảm bảo AI được phát triển an toàn, minh bạch, bảo vệ quyền cơ bản của con người và giảm thiểu rủi ro", "Tăng thuế đối với các công ty công nghệ", "Ép buộc các mô hình AI phải mở mã nguồn"], answer: "B"},
+                {id: 16, question: "Theo ma trận xu hướng đánh giá các công nghệ: xu hướng công nghệ thuộc nhóm mối đe dọa sẽ có đặc điểm gì?", options: ["Công nghệ đã được rộng rãi áp dụng và hiểu biết bởi các ngành và khách hàng", "Công nghệ đang được áp dụng nhưng có sự không chắc chắn về cơ hội thị trường.", "Các xu hướng này đã được sớm áp dụng và có khả năng được ngành công nghiệp hoặc khách hàng rộng rãi chấp nhận", "Công nghệ cụ thể hoặc ở giai đoạn sớm với ít sản phẩm chức năng và sự áp dụng hạn chế, nhưng chúng đang tạo ra sự quan tâm của truyền thông và các bằng chứng về khái niệm"], answer: "D"},
+                {id: 17, question: "Theo ma trận xu hướng đánh giá các công nghệ: xu hướng công nghệ thuộc nhóm thực nghiệm sẽ có đặc điểm gì?", options: ["Công nghệ đã được rộng rãi áp dụng và hiểu biết bởi các ngành và khách hàng", "Công nghệ đang được áp dụng nhưng có sự không chắc chắn về cơ hội thị trường.", "Các xu hướng này đã được sớm áp dụng và có khả năng được ngành công nghiệp hoặc khách hàng rộng rãi chấp nhận", "Công nghệ cụ thể hoặc ở giai đoạn sớm với ít sản phẩm chức năng và sự áp dụng hạn chế, nhưng chúng đang tạo ra sự quan tâm của truyền thông và các bằng chứng về khái niệm"], answer: "B"},
+                {id: 18, question: "Theo ma trận xu hướng đánh giá các công nghệ: xu hướng công nghệ thuộc nhóm cần thiết sẽ có đặc điểm gì?", options: ["Công nghệ đã được rộng rãi áp dụng và hiểu biết bởi các ngành và khách hàng", "Công nghệ đang được áp dụng nhưng có sự không chắc chắn về cơ hội thị trường.", "Các xu hướng này đã được sớm áp dụng và có khả năng được ngành công nghiệp hoặc khách hàng rộng rãi chấp nhận", "Công nghệ cụ thể hoặc ở giai đoạn sớm với ít sản phẩm chức năng và sự áp dụng hạn chế, nhưng chúng đang tạo ra sự quan tâm của truyền thông và các bằng chứng về khái niệm"], answer: "C"},
+                {id: 19, question: "Theo ma trận xu hướng đánh giá các công nghệ: xu hướng công nghệ thuộc nhóm nhất thời sẽ có đặc điểm gì?", options: ["Công nghệ đã được rộng rãi áp dụng và hiểu biết bởi các ngành và khách hàng", "Công nghệ đang được áp dụng nhưng có sự không chắc chắn về cơ hội thị trường.", "Các xu hướng này đã được sớm áp dụng và có khả năng được ngành công nghiệp hoặc khách hàng rộng rãi chấp nhận", "Công nghệ cụ thể hoặc ở giai đoạn sớm với ít sản phẩm chức năng và sự áp dụng hạn chế, nhưng chúng đang tạo ra sự quan tâm của truyền thông và các bằng chứng về khái niệm"], answer: "A"},
+                {id: 20, question: "Theo ma trận xu hướng đánh giá các công nghệ: nhận diện giọng nói thuộc nhóm nào?", options: ["Thực nghiệm", "Mối đe dọa", "Cần thiết", "Nhất thời"], answer: "C"},
+                {id: 21, question: "Theo ma trận xu hướng đánh giá các công nghệ: xu hướng công nghệ thuộc nhóm nhất thời sẽ có đặc điểm gì?", options: ["Công nghệ đã được rộng rãi áp dụng và hiểu biết bởi các ngành và khách hàng", "Công nghệ đang được áp dụng nhưng có sự không chắc chắn về cơ hội thị trường.", "Các xu hướng này đã được sớm áp dụng và có khả năng được ngành công nghiệp hoặc khách hàng rộng rãi chấp nhận", "Công nghệ cụ thể hoặc ở giai đoạn sớm với ít sản phẩm chức năng và sự áp dụng hạn chế, nhưng chúng đang tạo ra sự quan tâm của truyền thông và các bằng chứng về khái niệm"], answer: "B"},
+                {id: 22, question: "Theo ma trận xu hướng đánh giá các công nghệ: khung nguồn mở thuộc nhóm nào?", options: ["Thực nghiệm", "Mối đe dọa", "Cần thiết", "Nhất thời"], answer: "C"},
+                {id: 23, question: "Theo ma trận xu hướng đánh giá các công nghệ: nhận diện khuôn mặt thuộc nhóm nào?", options: ["Thực nghiệm", "Mối đe dọa", "Cần thiết", "Nhất thời"], answer: "C"},
+                {id: 24, question: "Theo ma trận xu hướng đánh giá các công nghệ: chống hàng giả thuộc nhóm nào?", options: ["Thực nghiệm", "Mối đe dọa", "Cần thiết", "Nhất thời"], answer: "A"},
+                {id: 25, question: "Theo ma trận xu hướng đánh giá các công nghệ: Bản sao kỹ thuật số thuộc nhóm nào?", options: ["Thực nghiệm", "Mối đe dọa", "Cần thiết", "Nhất thời"], answer: "A"}
+            ],
+            weekly: [
+                {id: 1, question: "Đâu là ví dụ về việc ứng dụng AI trong phân tích hồi quy?", options: ["Dự đoán doanh thu của công ty trong năm tới", "Phát hiện các giao dịch thẻ tín dụng gian lận.", "Thể hiện một tập dữ liệu phức tạp trong một biểu đồ rõ ràng và có ý nghĩa", "Tạo bot trò chơi thông minh."], answer: "A"},
+                {id: 2, question: "Đâu là ví dụ về việc ứng dụng AI trong outlet detection?", options: ["Tự động phân loại hình ảnh sản phẩm bằng cách phân tích chúng trên dây chuyền sản xuất", "Phát hiện các giao dịch thẻ tín dụng gian lận.", "Quét não để chẩn đoán khối u", "Tạo bot trò chơi thông minh."], answer: "B"},
+                {id: 3, question: "Quét brain để chẩn đoán khối u là ví dụ về ứng dụng AI trong:", options: ["Semantic Segmentation", "Outlet detection", "Phân loại hình ảnh", "Tạo bot trò chơi thông minh."], answer: "A"},
+                {id: 4, question: "Trong bán hàng AI có thể được ứng dụng để làm gì?", options: ["Dự báo nhu cầu", "Xử lý khiếu nại", "Chốt đơn hàng", "Tất cả các đáp án trên đều đúng"], answer: "A"},
+                {id: 5, question: "AI được ứng dụng trong những lĩnh vực nào?", options: ["Marketing", "Y tế", "Tự động hóa", "Tất cả các đáp án trên đều đúng"], answer: "D"},
+                {id: 6, question: "Dịch vụ chatbot tư vấn dành riêng cho miền, kết hợp kiến thức về tài chính tiêu dùng và ngành tài chính với các chức năng AI tương tác có tên là gì?", options: ["Assistant", "Alexa", "Assist", "Facebook Messenger"], answer: "C"},
+                {id: 7, question: "Ứng dụng AI trong nhận dạng giọng nói tự động bao gồm:", options: ["Chuyển đổi các câu nói thành văn bản", "Độ chính xác cao", "Bao gồm cả tiếng Trung và tiếng Anh", "Tất cả các đáp án trên"], answer: "D"},
+                {id: 8, question: "Học sâu là gì?", options: ["Quá trình biến đổi dữ liệu thô thành thông tin có giá trị.", "Kỹ thuật chỉ tập trung vào việc dự đoán giá trị tương lai của dữ liệu.", "Quá trình trong đó các chương trình máy tính học hỏi, đưa ra dự đoán, nghiên cứu và xây dựng thuật toán cho những dữ liệu đó", "Không có đáp án đúng"], answer: "C"},
+                {id: 9, question: "Học sâu xử lý tốt loại dữ liệu nào?", options: ["Dự liệu vô cấu trúc", "Dữ liệu có cấu trúc", "Cả A và B đều đúng", "Cả A và B đều sai"], answer: "A"},
+                {id: 10, question: "Mối quan hệ giữa AI, Học máy và Học sâu là:", options: ["AI bao gồm học máy, học máy bao gồm học sâu", "Học máy bao gồm học sâu, học sâu bao gồm AI", "Học sâu bao gồm học máy, học máy bao gồm AI", "AI bao gồm học sâu, học sâu bao gồm học máy"], answer: "A"},
+                {id: 11, question: "Khai thác dữ liệu xử lý dữ liệu:", options: ["Có cấu trúc", "Vô cấu trúc", "Cả A và B đều đúng", "Cả A và B đều sai"], answer: "A"},
+                {id: 12, question: "Học máy là gì?", options: ["Là một lĩnh vực của trí tuệ nhân tạo liên quan đến việc phát triển các thuật toán cho phép máy tính học hỏi từ dữ liệu và đưa ra dự đoán hoặc quyết định", "Là quá trình tự động hóa các công việc văn phòng", "Là việc sử dụng robot để thực hiện các công việc chân tay", "Là một phương pháp lập trình truyền thống"], answer: "A"},
+                {id: 13, question: "Yếu tố cốt lõi của Học máy bao gồm những gì?", options: ["Dữ liệu, Thuật toán, Mô hình", "Phần cứng, Phần mềm, Con người", "Internet, Mạng máy tính, Máy chủ", "Tất cả các yếu tố trên"], answer: "A"},
+                {id: 14, question: "Học máy được chia thành các loại chính nào?", options: ["Học có giám sát, Học không giám sát, Học tăng cường", "Học sâu, Học nông, Học máy", "Học tự động, Học thủ công, Học kết hợp", "Học lý thuyết, Học thực hành, Học ứng dụng"], answer: "A"},
+                {id: 15, question: "Dữ liệu trong học máy được phân thành các loại nào?", options: ["Dữ liệu có cấu trúc và Dữ liệu vô cấu trúc", "Dữ liệu số và Dữ liệu chữ", "Dữ liệu hình ảnh và Dữ liệu âm thanh", "Dữ liệu trong nước và Dữ liệu quốc tế"], answer: "A"},
+                {id: 16, question: "Mô hình học máy sau khi huấn luyện được đánh giá bằng gì?", options: ["Độ chính xác (Accuracy)", "Kích thước của mô hình", "Thời gian chạy thuật toán", "Số lượng lập trình viên tham gia"], answer: "A"},
+                {id: 17, question: "Hiện tượng Overfitting trong học máy là gì?", options: ["Mô hình quá khớp với dữ liệu huấn luyện nhưng dự đoán kém trên dữ liệu mới", "Mô hình không học được gì từ dữ liệu huấn luyện", "Mô hình chạy quá chậm", "Mô hình tốn quá nhiều bộ nhớ lưu trữ"], answer: "A"},
+                {id: 18, question: "Hiện tượng Underfitting trong học máy xảy ra khi nào?", options: ["Mô hình quá đơn giản, không học được cấu trúc của dữ liệu huấn luyện", "Mô hình học quá kỹ dữ liệu huấn luyện", "Mô hình có độ chính xác quá cao", "Mô hình sử dụng quá nhiều dữ liệu vô cấu trúc"], answer: "A"},
+                {id: 19, question: "Khoa học dữ liệu (Data Science) tập trung vào mục tiêu nào?", options: ["Trích xuất tri thức và thông tin có giá trị từ dữ liệu", "Thiết kế phần cứng máy tính", "Xây dựng hệ thống mạng internet", "Phát triển phần mềm trò chơi"], answer: "A"},
+                {id: 20, question: "Thị giác máy tính (Computer Vision) là gì?", options: ["Lĩnh vực giúp máy tính có khả năng hiểu và phân tích hình ảnh, video như con người", "Công nghệ giúp màn hình máy tính hiển thị đẹp hơn", "Thiết bị kính thực tế ảo cho con người", "Phần mềm chỉnh sửa ảnh tự động"], answer: "A"},
+                {id: 21, question: "Học không giám sát (Unsupervised Learning) áp dụng cho loại dữ liệu nào?", options: ["Dữ liệu chưa gán nhãn", "Dữ liệu đã gán nhãn", "Dữ liệu dạng bảng tính", "Dữ liệu âm thanh"], answer: "A"},
+                {id: 22, question: "Học tăng cường (Reinforcement Learning) dựa trên nguyên lý nào?", options: ["Học từ sai lầm thông qua hệ thống phần thưởng và hình phạt khi tương tác với môi trường", "Học từ các tài liệu có sẵn", "Học từ sự hướng dẫn trực tiếp của con người", "Học bằng cách sao chép các mô hình khác"], answer: "A"},
+                {id: 23, question: "Một ví dụ thực tế về ứng dụng Edge AI là:", options: ["Camera an ninh tự nhận diện khuôn mặt ngay trên thiết bị mà không cần gửi dữ liệu về đám mây", "Hệ thống tìm kiếm Google Search", "Hệ thống lưu trữ đám mây iCloud", "Trang web đặt vé máy bay trực tuyến"], answer: "A"},
+                {id: 24, question: "AI giải thích được (Explainable AI - XAI) hướng tới mục tiêu gì?", options: ["Làm cho các quyết định của mô hình AI trở nên minh bạch và con người có thể hiểu được lý do", "Giúp AI tự giải thích các lỗi lập trình cho lập trình viên", "Tạo ra các robot có khả năng nói chuyện lưu loát", "Tăng tốc độ xử lý dữ liệu của AI"], answer: "A"},
+                {id: 25, question: "Mạng đối sinh (GAN) được ứng dụng phổ biến nhất để làm gì?", options: ["Tạo ra dữ liệu nhân tạo siêu thực như hình ảnh, video giả (Deepfake)", "Phân loại các email rác", "Tính toán dự báo thời tiết", "Quản lý cơ sở dữ liệu lớn"], answer: "A"},
+                {id: 26, question: "Dữ liệu tổng hợp (Synthetic Data) có lợi ích lớn nhất là gì?", options: ["Giúp bảo vệ quyền riêng tư và giải quyết vấn đề thiếu hụt dữ liệu huấn luyện thực tế", "Giúp máy tính tiết kiệm điện năng", "Làm cho mô hình AI chạy nhanh hơn", "Thay thế hoàn toàn lập trình viên"], answer: "A"},
+                {id: 27, question: "Trí tuệ nhân tạo tạo sinh (Generative AI) là gì?", options: ["Các mô hình AI có khả năng tạo ra nội dung mới hoàn toàn như văn bản, hình ảnh, âm nhạc, mã nguồn", "Hệ thống AI chuyên dùng để điều khiển robot", "Phần mềm tự động thống kê số liệu", "Thuật toán tìm kiếm thông tin trên internet"], answer: "A"},
+                {id: 28, question: "Hiện tượng \"Ảo giác\" (Hallucination) của AI xảy ra khi nào?", options: ["Khi AI tạo ra thông tin sai sự thật nhưng trông có vẻ rất thuyết phục và hợp lý", "Khi máy tính bị quá nhiệt và tắt nguồn", "Khi phần mềm AI bị nhiễm virus", "Khi dữ liệu đầu vào bị mất kết nối"], answer: "A"},
+                {id: 29, question: "Bản sao kỹ thuật số (Digital Twin) là gì?", options: ["Mô hình ảo mô phỏng chính xác một đối tượng hoặc quy trình trong thế giới thực để phân tích và tối ưu", "Việc sao lưu một file thành hai bản giống nhau", "Hệ thống hai robot hoạt động song song", "Phần mềm giả lập hệ điều hành"], answer: "A"},
+                {id: 30, question: "Trí tuệ nhân tạo tổng hợp (AGI) là gì?", options: ["Mức độ AI có năng lực trí tuệ toàn diện như con người, có thể học hỏi và làm bất kỳ công việc nào con người làm được", "Hệ thống AI tích hợp nhiều thuật toán hồi quy", "Mô hình AI chuyên dùng trong nông nghiệp thông minh", "Mạng nơ-ron có hàng triệu lớp dữ liệu"], answer: "A"},
+                {id: 31, question: "Đạo luật AI đầu tiên trên thế giới nhằm mục đích quản lý rủi ro của AI được ban hành bởi tổ chức nào?", options: ["Liên minh Châu Âu (EU)", "Chính phủ Hoa Kỳ", "Liên Hợp Quốc", "Hiệp hội các quốc gia Đông Nam Á (ASEAN)"], answer: "A"},
+                {id: 32, question: "Gartner xếp các xu hướng công nghệ mới nổi vào một đồ thị gọi là gì?", options: ["Chu kỳ kỳ vọng (Hype Cycle)", "Ma trận BCG", "Biểu đồ cột", "Đồ thị hình sin"], answer: "A"},
+                {id: 33, question: "AI thích ứng (Adaptive AI) có khả năng gì?", options: ["Tự động thay đổi hành vi và học lại trong thời gian thực khi môi trường thực tế thay đổi", "Tự động đổi màu giao diện người dùng", "Chỉ chạy được trên các thiết bị di động", "Tự động dịch ngôn ngữ"], answer: "A"},
+                {id: 34, question: "Xử lý ngôn ngữ tự nhiên (NLP) ứng dụng trong doanh nghiệp chủ yếu qua:", options: ["Trợ lý ảo và Chatbot chăm sóc khách hàng tự động", "Hệ thống băng chuyền sản xuất", "Thiết bị cảm biến nhiệt độ", "Hệ thống phanh xe tự động"], answer: "A"},
+                {id: 35, question: "Hệ thống đề xuất (Recommendation System) trên Netflix hoạt động dựa trên:", options: ["Lịch sử xem phim và sở thích cá nhân của người dùng để gợi ý nội dung phù hợp", "Thứ tự bảng chữ cái tên phim", "Thời lượng dài ngắn của video", "Quốc gia sản xuất phim"], answer: "A"},
+                {id: 36, question: "Thuật toán học máy nào thường được dùng cho bài toán phân loại nhị phân (ví dụ: Thư rác hoặc Không phải thư rác)?", options: ["Logistic Regression (Hồi quy Logistic)", "Linear Regression (Hồi quy tuyến tính)", "K-Means Clustering", "Apriori Algorithm"], answer: "A"},
+                {id: 37, question: "Phương pháp gộp nhóm các điểm dữ liệu tương đồng nhau mà không cần gán nhãn trước gọi là:", options: ["Phân cụm (Clustering)", "Phân loại (Classification)", "Hồi quy (Regression)", "Tối ưu hóa (Optimization)"], answer: "A"},
+                {id: 38, question: "Trong mạng nơ-ron, thành phần nào chịu trách nhiệm học các trọng số từ dữ liệu đầu vào?", options: ["Các nơ-ron nhân tạo và giải thuật lan truyền ngược (Backpropagation)", "Cáp kết nối internet", "Bộ nhớ RAM của máy tính", "Hệ điều hành Windows"], answer: "A"},
+                {id: 39, question: "Học sâu (Deep Learning) thực chất là sự mở rộng của công nghệ nào?", options: ["Mạng nơ-ron nhân tạo nhiều lớp (Artificial Neural Networks)", "Hệ thống chuyên gia (Expert Systems)", "Cơ sở dữ liệu quan hệ (RDBMS)", "Thuật toán tìm kiếm nhị phân"], answer: "A"},
+                {id: 40, question: "Khi một mô hình AI có tính thiên vị (Bias), nguyên nhân chủ yếu đến từ đâu?", options: ["Dữ liệu huấn luyện thu thập bị lệch hoặc không mang tính đại diện khách quan", "Do máy tính bị lỗi phần cứng", "Do ngôn ngữ lập trình Python có lỗi", "Do kích thước tệp dữ liệu quá lớn"], answer: "A"},
+                {id: 41, question: "Công nghệ AI biên giúp giảm chi phí nào cho doanh nghiệp?", options: ["Chi phí băng thông truyền tải dữ liệu và lưu trữ đám mây", "Chi phí mua thiết bị màn hình hiển thị", "Chi phí bản quyền hệ điều hành", "Chi phí tiền điện văn phòng"], answer: "A"},
+                {id: 42, question: "Để bảo vệ thông tin người dùng khi huấn luyện mô hình AI, phương pháp nào thường được dùng?", options: ["Khử định danh dữ liệu và sử dụng dữ liệu tổng hợp", "Xóa toàn bộ dữ liệu ngay sau 5 phút", "Không cho lập trình viên xem mã nguồn", "Mã hóa ổ cứng máy tính"], answer: "A"},
+                {id: 43, question: "Trí tuệ nhân tạo hẹp (Narrow AI) còn có tên gọi khác là gì?", options: ["AI yếu (Weak AI)", "AI mạnh (Strong AI)", "Siêu trí tuệ (Super AI)", "AI vạn năng"], answer: "A"},
+                {id: 44, question: "Nhiệm vụ chính của mạng sinh (Generator) trong mô hình GAN là gì?", options: ["Tạo ra các mẫu dữ liệu giả trông giống như dữ liệu thật để đánh lừa mạng phân biệt", "Kiểm tra xem dữ liệu đầu vào có bị nhiễm virus không", "Thống kê số lượng hàng tồn kho của doanh nghiệp", "Dịch từ tiếng Anh sang tiếng Việt"], answer: "A"},
+                {id: 45, question: "Nhiệm vụ chính của mạng phân biệt (Discriminator) trong mô hình GAN là gì?", options: ["Phân biệt giữa dữ liệu thật từ tập huấn luyện và dữ liệu giả do mạng sinh tạo ra", "Sắp xếp dữ liệu theo thứ tự thời gian", "Vẽ biểu đồ báo cáo doanh thu", "Xóa các dữ liệu bị trùng lặp"], answer: "A"},
+                {id: 46, question: "Mô hình Generative AI nổi tiếng dùng để tạo hình ảnh từ văn bản là:", options: ["Midjourney / Stable Diffusion", "Google Translate", "Microsoft Excel", "Adobe Acrobat Reader"], answer: "A"},
+                {id: 47, question: "Một trong những rủi ro lớn nhất của AI tạo sinh đối với học sinh, sinh viên là gì?", options: ["Lạm dụng làm bài tập hộ dẫn đến giảm khả năng tư duy độc lập và gian lận học thuật", "Làm hỏng điện thoại khi sử dụng", "Làm tăng học phí trường học", "Làm mất kết nối wifi của lớp học"], answer: "A"},
+                {id: 48, question: "Học máy giúp giải quyết bài toán dự báo thời tiết dựa trên loại dữ liệu nào?", options: ["Dữ liệu chuỗi thời gian lịch sử về nhiệt độ, độ ẩm, áp suất khí quyển", "Danh sách tên các thành phố", "Bản đồ địa hình dạng vector", "Các bài báo tin tức xã hội"], answer: "A"},
+                {id: 49, question: "Hệ thống AI điều khiển xe tự lái nhận biết biển báo giao thông bằng cách sử dụng:", options: ["Mạng nơ-ron tích chập (CNN) trong thị giác máy tính", "Thuật toán phân tích văn bản NLP", "Hệ thống định vị GPS truyền thống", "Cảm biến đo mức tiêu thụ xăng"], answer: "A"},
+                {id: 50, question: "Tại sao nói dữ liệu vô cấu trúc là thách thức lớn đối với doanh nghiệp trước khi có AI?", options: ["Vì chúng chiếm tỷ lệ lớn (khoảng 80%) và các phần mềm truyền thống không thể tự đọc hiểu hay phân tích được", "Vì dữ liệu này có chi phí mua rất đắt đỏ", "Vì dữ liệu vô cấu trúc chỉ lưu được trên đĩa mềm", "Vì định dạng này không thể truyền qua internet"], answer: "A"},
+                {id: 51, question: "Đâu là một ứng dụng của Học tăng cường?", options: ["Huấn luyện mô hình tự chơi cờ vua hoặc cờ vây đạt cấp độ siêu kiện tướng", "Phân loại email rác tự động", "Dự đoán giá vàng ngày mai", "Trích xuất thông tin hóa đơn"], answer: "A"},
+                {id: 52, question: "Trong chu kỳ kỳ vọng Gartner, vị trí đáy của sự vỡ mộng chỉ trạng thái nào?", options: ["Khi công nghệ không đáp ứng được kỳ vọng quá cao ban đầu và sự quan tâm của truyền thông giảm xuống", "Khi công nghệ đã hoàn thiện và mang lại lợi nhuận cao nhất", "Khi công nghệ mới bắt đầu được phát minh trong phòng thí nghiệm", "Khi không ai muốn sử dụng công nghệ đó nữa"], answer: "A"},
+                {id: 53, question: "Theo dự đoán của Viện nghiên cứu toàn cầu McKinsey vào năm 2030 giá trị do trí tuệ nhân tạo tạo ra sẽ đạt bao nhiêu?", options: ["12 nghìn tỷ", "13 nghìn tỷ", "14 nghìn tỷ", "15 nghìn tỷ"], answer: "B"},
+                {id: 54, question: "Công ty khởi nghiệp của Anh áp dụng học máy và trí tuệ nhân tạo vào dữ liệu vệ tinh để giải quyết các vấn đề môi trường có tên là gì?", options: ["Space Intelligence", "Space Intelligent", "Space environment", "Environment Intelligence"], answer: "A"},
+                {id: 55, question: "Google hứa sẽ không còn sử dụng carbon vào năm bao nhiêu?", options: ["2025", "2030", "2035", "2040"], answer: "B"},
+                {id: 56, question: "\"AI có thể được sử dụng để ngăn chặn gian lận danh tính kỹ thuật số, chẳng hạn như cung cấp độ chính xác và tốc độ cao hơn khi xác minh danh tính của một cá nhân hoặc tích hợp dữ liệu sinh trắc học để tội phạm mạng không thể truy cập thông tin chỉ bằng cách cung cấp thông tin đăng nhập.\" Điều này đúng hay sai?", options: ["Đúng", "Sai"], answer: "A"},
+                {id: 57, question: "Dữ liệu đào tạo không có đại diện là một trong những hạn chế khi học máy và trong đó có hai trường hợp là:", options: ["Lấy mẫu nhiều", "Lấy mẫu trong thời gian quá dài", "Cả A và B đều đúng", "Cả A và B đều sai"], answer: "D"},
+                {id: 58, question: "\"Học máy giúp chúng ta có được cái nhìn đơn giản về một vấn đề\". Đây có phải là một trong những ưu điểm của học máy?", options: ["Có", "Không"], answer: "B"},
+                {id: 59, question: "Hệ thống AI giúp phát hiện rò rỉ nước trong đường ống thành phố thông qua việc phân tích:", options: ["Dữ liệu âm thanh và áp suất từ các cảm biến gắn dọc đường ống", "Màu sắc sơn bên ngoài ống nước", "Hóa đơn tiền nước của người dân", "Lịch sử sửa chữa của nhân viên"], answer: "A"},
+                {id: 60, question: "Mục tiêu tối thượng của việc kết hợp AI vào giáo dục thông minh là gì?", options: ["Cá nhân hóa lộ trình học tập, tự động phát hiện lỗ hổng kiến thức và đề xuất bài tập phù hợp cho từng học sinh", "Thay thế hoàn toàn vai trò giảng dạy của giáo viên", "Giảm thời gian học sinh đến trường xuống còn 0", "Tự động cho tất cả học sinh điểm tối đa"], answer: "A"}
+            ]
+        };
+
+        // Biến Quản Lý Trạng Thái Ứng Dụng
+        let currentQuestions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let isAnswered = false;
+        const letters = ['A', 'B', 'C', 'D'];
+
+        // DOM Elements
+        const quizSelector = document.getElementById('quiz-selector');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultContainer = document.getElementById('result-container');
+        const questionIdText = document.getElementById('question-id');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const scoreLiveText = document.getElementById('score-live-text');
+        const resultScore = document.getElementById('result-score');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function initQuiz(key) {
+            currentQuestions = ALL_QUIZZES[key] || [];
+            currentIdx = 0;
+            score = 0;
+            
+            quizContainer.classList.remove('hidden');
+            resultContainer.classList.add('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            nextBtn.style.display = 'none';
+            optionsContainer.innerHTML = '';
+
+            if (currentQuestions.length === 0) return;
+            const q = currentQuestions[currentIdx];
+
+            // Cập nhật giao diện thanh tiến độ câu hỏi
+            const num = currentIdx + 1;
+            questionIdText.innerText = `Câu ${num} / ${currentQuestions.length}`;
+            questionText.innerText = q.question;
+            
+            progressText.innerText = `Câu hỏi số ${num}`;
+            scoreLiveText.innerText = `Đã làm: ${currentIdx}/${currentQuestions.length}`;
+            progressBar.style.width = `${(currentIdx / currentQuestions.length) * 100}%`;
+
+            // Tạo các phần tử nút lựa chọn đáp án
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt}</span>`;
+                btn.onclick = () => handleSelect(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleSelect(selectedIdx, btnElement) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = currentQuestions[currentIdx];
+            const correctLetter = q.answer.trim().toUpperCase();
+            const selectedLetter = letters[selectedIdx];
+
+            const allButtons = optionsContainer.querySelectorAll('.option-btn');
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true; // Khóa các nút lại không cho bấm tiếp
+                const currentLetter = letters[idx];
+                
+                if (currentLetter === correctLetter) {
+                    btn.classList.add('opt-correct');
+                }
+                if (currentLetter === selectedLetter && selectedLetter !== correctLetter) {
+                    btn.classList.add('opt-wrong');
+                }
+            });
+
+            if (selectedLetter === correctLetter) score++;
+            nextBtn.style.display = 'block';
+        }
+
+        nextBtn.onclick = () => {
+            currentIdx++;
+            if (currentIdx < currentQuestions.length) {
+                renderQuestion();
+            } else {
+                // Hiển thị màn hình kết quả cuối cùng
+                progressBar.style.width = '100%';
+                scoreLiveText.innerText = `Đã làm: ${currentQuestions.length}/${currentQuestions.length}`;
+                quizContainer.classList.add('hidden');
+                resultContainer.classList.remove('hidden');
+                
+                const correctPercent = Math.round((score / currentQuestions.length) * 100);
+                resultScore.innerText = `Bạn đã trả lời chính xác ${score} trên tổng số ${currentQuestions.length} câu hỏi (Đạt tỉ lệ: ${correctPercent}%).`;
+            }
+        };
+
+        // Lắng nghe sự kiện đổi bài tập và làm lại bài
+        quizSelector.onchange = (e) => initQuiz(e.target.value);
+        restartBtn.onclick = () => initQuiz(quizSelector.value);
+
+        // Tự động chạy bài tập đầu tiên ngay khi mở ứng dụng lên
+        window.onload = () => initQuiz(quizSelector.value);
+    </script>
+</body>
+</html>
